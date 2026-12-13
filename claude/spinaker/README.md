@@ -32,7 +32,9 @@ With Read and stage changes, ask for real work, for example:
 ## Links
 
 - Website: https://spinaker.io
+- Documentation: https://spinaker.io/claude
 - Privacy policy: https://spinaker.io/privacy.html
+- Terms of service: https://spinaker.io/terms.html
 - Support: support@spinaker.io
 
 ## License

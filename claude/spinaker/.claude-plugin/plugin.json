@@ -17,5 +17,8 @@
     "campaigns"
   ],
   "privacyPolicyUrl": "https://spinaker.io/privacy.html",
-  "version": "1.0.0"
+  "documentationUrl": "https://spinaker.io/claude",
+  "termsOfServiceUrl": "https://spinaker.io/terms.html",
+  "supportUrl": "mailto:support@spinaker.io",
+  "version": "1.0.1"
 }
