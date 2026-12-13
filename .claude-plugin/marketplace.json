@@ -1,0 +1,15 @@
+{
+  "name": "spinaker",
+  "description": "Spinaker's plugin for Claude Code.",
+  "owner": {
+    "name": "Wawade AB",
+    "url": "https://spinaker.io"
+  },
+  "plugins": [
+    {
+      "name": "spinaker",
+      "source": "./claude/spinaker",
+      "description": "Plan, build and bulk-edit LinkedIn Ads Campaigns, Ad Sets and Ads with Claude. Changes to them are staged in Spinaker for a person to review and publish."
+    }
+  ]
+}

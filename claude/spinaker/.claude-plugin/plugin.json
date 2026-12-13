@@ -1,0 +1,21 @@
+{
+  "name": "spinaker",
+  "displayName": "Spinaker",
+  "description": "Plan, build and bulk-edit LinkedIn Ads Campaigns, Ad Sets and Ads with Claude. Changes to them are staged in Spinaker for a person to review and publish.",
+  "author": {
+    "name": "Wawade AB",
+    "url": "https://spinaker.io"
+  },
+  "homepage": "https://spinaker.io",
+  "repository": "https://github.com/spinaker-io/agent-plugins",
+  "license": "Apache-2.0",
+  "icon": "./icon.png",
+  "keywords": [
+    "linkedin-ads",
+    "advertising",
+    "marketing",
+    "campaigns"
+  ],
+  "privacyPolicyUrl": "https://spinaker.io/privacy.html",
+  "version": "1.0.0"
+}

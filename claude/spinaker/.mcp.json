@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "spinaker": {
+      "type": "http",
+      "url": "https://app.spinaker.io/mcp"
+    }
+  }
+}
