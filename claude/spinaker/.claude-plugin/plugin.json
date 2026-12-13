@@ -9,7 +9,7 @@
   "homepage": "https://spinaker.io",
   "repository": "https://github.com/spinaker-io/agent-plugins",
   "license": "Apache-2.0",
-  "icon": "./icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "keywords": [
     "linkedin-ads",
     "advertising",
@@ -19,6 +19,6 @@
   "privacyPolicyUrl": "https://spinaker.io/privacy.html",
   "documentationUrl": "https://spinaker.io/claude",
   "termsOfServiceUrl": "https://spinaker.io/terms.html",
-  "supportUrl": "mailto:support@spinaker.io",
-  "version": "1.0.1"
+  "supportUrl": "https://spinaker.io/claude",
+  "version": "1.0.2"
 }
