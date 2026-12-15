@@ -8,11 +8,15 @@ Claude works inside your Subscription: in its staging area and in the settings y
 
 ## Getting started
 
-Install the plugin in Claude Code:
+**Add Spinaker to Claude** from [its page in the Claude directory](https://claude.ai/customize/plugins/id/ef31c49b-06a4-4857-a60a-31ffefbb19f5%40anthropic-plugin-directory). It works in Claude on the web and desktop and in Claude Code, and updates automatically.
+
+Using Claude Code with an API key? Install from our repository instead:
 
 ```
 /plugin install spinaker --marketplace spinaker-io/agent-plugins
 ```
+
+Installed this way, the plugin doesn't update automatically.
 
 You need a Spinaker Subscription with a LinkedIn Ad Account connected, or you can try it out using one of our demo Ad Accounts. The first time Claude connects, you sign in to Spinaker in your browser, choose which Subscriptions Claude may work in, and choose its access: **Read and stage changes** or **Read only**. You can revoke that access from Spinaker at any time.
 
