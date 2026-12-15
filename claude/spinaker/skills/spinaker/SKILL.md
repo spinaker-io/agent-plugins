@@ -1,6 +1,6 @@
 ---
 name: spinaker
-description: How to plan and carry out LinkedIn Ads work through the Spinaker tools (spinaker_*) — reading Ad Accounts, Campaigns, Ad Sets and Ads, staging edits, archives, discards and Targeting presets for a person to publish. Load it before planning any task that uses those tools, and before the first call that would change anything.
+description: "How to plan and carry out LinkedIn Ads work in Spinaker: Campaigns, Ad Sets and Ads, Targeting presets, naming conventions and performance reporting. Load it before planning any task that uses the Spinaker tools, and before the first call that would change anything."
 ---
 
 # Working in Spinaker
@@ -32,7 +32,7 @@ A refusal many tools share, such as lost access or the rate limit, is in no tool
 
 `spinaker_orient` counts the Ad Account by level and by staged change, and lists its Targeting presets. Do not call it again to see whether something moved: an answer's `adAccount` carries the staged watermark, last publish and operation lock, so you notice a publish, a sync or another user's staging from whatever you call next, and `adAccount: null` says nothing either way. Re-orient only when the watermark has moved and your plan depends on counts.
 
-A sync refreshes Spinaker's copy of the Ad Account from LinkedIn. It comes first only when the task needs LinkedIn's current state: the person says something changed on LinkedIn, or orient's `lastSyncedAt` is older than the task can tolerate. In `spinaker_get_history`, a past sync's `changed` counts the Campaigns, Ad Sets and Ads it created, updated or deleted, so all zeros means LinkedIn had nothing new.
+A sync refreshes Spinaker's copy of the Ad Account from LinkedIn. It comes first only when the task needs LinkedIn's current state: the person says something changed on LinkedIn, or orient's `lastSyncedAt` is older than the task can tolerate. In `spinaker_get_history`, a past sync's `changed` counts the Campaigns, Ad Sets and Ads it created, updated or deleted, so all zeros means LinkedIn had nothing new. An Ad Account's first sync has `firstSync` true and records no line per entity: its `changed` counts what it brought in.
 
 ### Finding entities
 
@@ -65,7 +65,7 @@ Before each kind of change, call the read tool named here and tell the person wh
 - Without updates, it says which values each field may take and which entity locks a field, but gives no budget minimum. To learn a budget minimum, describe with the updates you intend, including an optimizationGoal for an Ad Set that has none.
 - With the updates you intend, it answers as `spinaker_stage_edit` would, without staging anything.
 - A list of valid values names at most its first entries, and `optionCount` (`admittedCount` for media) counts them all, so a value missing from a shortened list may still be valid.
-- **An edit can change fields you did not send.** Describe first, tell the person every field its `changedFields` names, and after staging read the values back: `spinaker_get` with `detailed`, `spinaker_get_brand_safety`, `spinaker_get_tracking_parameters`, `spinaker_get_targeting` or `spinaker_get_ad_content` for what each reads, and `spinaker_get_staged_diff` for an Ad's content the content read does not cover, its personalization and its lead form call to action. See [Changed fields](#changed-fields).
+- **An edit can change fields you did not send.** Describe first, tell the person every field its `changedFields` names, and after staging read the values back: `spinaker_get` with `detailed`, `spinaker_get_brand_safety`, `spinaker_get_tracking_parameters`, `spinaker_get_targeting` or `spinaker_get_ad_content` for what each reads. See [Changed fields](#changed-fields).
 
 **A new Campaign or Ad Set: `spinaker_describe_edit` at its level**, with the updates you intend, the `attachedPresetIds` the create will take and, in place of `ids`, `new: true` for a Campaign or the Campaign as `parentId` for an Ad Set. It answers what the app's form for a new one shows: which fields are present, which need a value and what each may take. Send a new Ad Set a goal `id` its `optimizationGoal` row lists, never one read off another Ad Set, and ask the person which goal they want: it decides what they pay for.
 
@@ -94,7 +94,7 @@ Before each kind of change, call the read tool named here and tell the person wh
 Some changes save at once, with no review:
 
 - **Targeting presets.** `spinaker_create_preset` and `spinaker_update_preset` save to the Ad Account's library. A preset changes no Ad Set until it is applied, and applying it is staged. Changing the targeting of an applied preset stages what happens to each of its Ad Sets.
-- **Images and videos added to the media library.** `spinaker_import_linkedin_images` copies the Ad Account's LinkedIn images into it. An image changes no Ad until a staged change uses it.
+- **Images and videos added to the media library.** `spinaker_import_linkedin_media` copies the Ad Account's LinkedIn images and videos into it. An image or video changes no Ad until a staged change uses it.
 - **Naming conventions.** `spinaker_save_name_template` and `spinaker_delete_name_template` change them, and rename nothing already named.
 
 ### Reporting what you staged
@@ -185,8 +185,8 @@ The declaration is the person's to make. Tell them which Ad Sets it covers, that
 
 - **Names beside codes.** Speak the names an answer carries, never a code or a name of your own, and send the codes: no tool takes a name. A page names each field in `fieldNames` and a row's values in `names`; a `spinaker_describe_edit` select names its options in `names` and, where the app explains them, `descriptions`; a change line names its field in `label` and each side in `names`.
 - **Amounts** are `{ amount, currency }`, a whole number in the currency's smallest unit everywhere: 5000 in USD is $50.00, and 500 in JPY is ¥500. Tell the person the name `names` gives it, and send an amount in the shape you read it.
-- **Null.** A budget, a bid or a choice that holds nothing reads as null. Null empties a budget, a bid, a select `spinaker_describe_edit` marks `mayBeEmpty`, and an Ad's name and personalization. Leave out a field you do not change. A change line shows a part of an Ad's content that holds nothing as `{ "kind": "unset" }`; to empty a part, send it as null beside the content's `type`.
-- **An Ad's content.** Read it with `spinaker_get_ad_content` before you change it: each part reads in the shape an edit sends it, so send a part back beside the content's `type`. A part the Ad's layout does not carry has no line. Parts that read `changeable: false` take no edit as they stand, as a published Ad's never do; `spinaker_describe_edit` says why.
+- **Null.** A budget, a bid or a choice that holds nothing reads as null. Null empties a budget, a bid, a select `spinaker_describe_edit` marks `mayBeEmpty`, and an Ad's name and personalization. Leave out a field you do not change. A part of an Ad's content that holds nothing reads as null too; to empty a part, send it as null beside the content's `type`.
+- **An Ad's content.** Read it with `spinaker_get_ad_content` before you change it: each part reads in the shape an edit sends it, and so does every part but the Post in a staged diff's or History's content lines, where a change to the Post shows as a whole `content` line instead. Send a part back beside the content's `type`, unless it reads `unknown`: LinkedIn holds a value the app cannot name, and no edit takes it. Personalized copy and the lead form parts are sent at the field their `part` names, never inside the content; a staged diff or History line carries both lead form parts in one `leadgenCallToAction` value. A part the Ad's layout does not carry has no line. A carousel card's part reads at the card's path, such as `cards.0.headline` for the first card's; an edit sends `cards` whole, every card's parts in that order. Each part says whether it is `changeable`: one that reads `false` takes no edit as it stands, and `spinaker_describe_edit` says why.
 - **The goal an Ad Set holds.** `heldBidding` gives its goal and strategy in the codes the goal options use, and `enhanced` for Manual bidding with Enhanced bidding on. A goal or strategy Spinaker does not recognize reads as a name, such as `unmodeled`, in place of a code.
 - **Paging.** When an answer carries `nextCursor`, pass it as `cursor` and repeat every other argument unchanged; a cursor sent with other arguments is refused. `windowMoved: true` on a later page means staged changes or the Ad Account's library moved since the first page, so the pages are not one snapshot.
 
