@@ -72,7 +72,7 @@ Before each kind of change, call the read tool named here and tell the person wh
 **A new Ad: `spinaker_describe_edit` at the `ad` level**, with the Ad Set as `parentId` in place of `ids`.
 
 - Its `contentType` is the `type` the create's `content` must carry.
-- An image or video field takes an item of the media library as `{"kind":"spinakerAsset","assetId":"<assetId>"}`, its `assetId` the `id` `spinaker_list_media` answers, and media the Ad already holds on LinkedIn as its URN. Send a value in the form you read it.
+- An image or video field on a new Ad takes only an item of the media library, as `{"kind":"spinakerAsset","assetId":"<assetId>"}`, its `assetId` the `id` `spinaker_list_media` answers. Media another Ad holds on LinkedIn reads as its URN, and a new Ad cannot take that URN. `spinaker_import_linkedin_media_item` answers the `assetId` of the media library's item for that URN, importing it when the library lacks it, so send that. It takes the URN of an image or video an Ad in this Ad Account uses or this Ad Account's LinkedIn media library holds. For any other image or video, add its file to the media library as this guide says for where you run, or ask the person to. An existing Ad keeps the media it holds on LinkedIn, sent back as its URN in the form you read it.
 - Fields that depend on the layout answer for the layout you name as `intendedLayout`, or the one a new Ad starts with. The `layout` row lists the layouts you may name.
 
 **An archive or delete: `spinaker_check_cascade`.** Both are a status set with `spinaker_stage_edit`. Before one, tell the person how many Ad Sets and Ads would follow, which of them not yet published would be removed with them, and whether it would throw away changes already staged.
@@ -94,7 +94,7 @@ Before each kind of change, call the read tool named here and tell the person wh
 Some changes save at once, with no review:
 
 - **Targeting presets.** `spinaker_create_preset` and `spinaker_update_preset` save to the Ad Account's library. A preset changes no Ad Set until it is applied, and applying it is staged. Changing the targeting of an applied preset stages what happens to each of its Ad Sets.
-- **Images and videos added to the media library.** `spinaker_import_linkedin_media` copies the Ad Account's LinkedIn images and videos into it. An image or video changes no Ad until a staged change uses it.
+- **Images and videos added to the media library.** `spinaker_import_linkedin_media_library` copies into it the images and videos the Ad Account's LinkedIn media library holds, and `spinaker_import_linkedin_media_item` one image or video by its LinkedIn URN. An image or video changes no Ad until a staged change uses it.
 - **Naming conventions.** `spinaker_save_name_template` and `spinaker_delete_name_template` change them, and rename nothing already named.
 
 ### Reporting what you staged
@@ -139,8 +139,9 @@ Every answer but an internal error is one JSON object in its text: the tool's ow
 
 ### A staging answer
 
+- **`staged`** means something the call reached has a staged change afterwards; **`ok`** means nothing does, because what it asks for is already published. A re-issue answers the same until a publish.
 - **`partial`** means some of the work did not land. With `retrySameCall` a re-issue can land it. With `nextAction: none` none can, because a rule holds it out, such as the descendants an archive's cascade skipped or the duplicates a create skipped: tell the person what was left out and why.
-- **`degraded`** means it staged with `warnings`. Report every one: they are the person's to judge. The warnings on a first `partial` answer still hold after a re-issue comes back clean.
+- **`degraded`** means all of the work landed, with `warnings`. Report every one: they are the person's to judge. The warnings on a first `partial` answer still hold after a re-issue comes back clean.
 - **`rejected`** carries `violations`, with `violationCount` saying how many exist. Each names its entities in `positions`: `"all"`, or zero-based positions into the call's own list of them. `satisfiableTogether: false` means no one value meets that rule for every entity it names, so split them across calls.
 
 `warnings` lists each `kind` at most once:
@@ -152,7 +153,7 @@ Every answer but an internal error is one JSON object in its text: the tool's ow
 
 ### An edit or archive
 
-- **`unchanged`** lists zero-based positions into the call's ids whose values already matched, or that already had that status staged. Every other id is now staged.
+- **`unchanged`** lists zero-based positions into the call's ids with nothing staged afterwards, because the values asked for are already published. Every other id is now staged.
 - **An archive's `cascade`** says per level which descendants it `staged`, `superseded` (a staged change replaced), `skipped` (grouped by reason) and `discarded`, and `target` names the ids whose own staged change was replaced. Each list names its first ids and counts all.
 - **Staged changes an archive or delete threw away** are what it does, so they raise no warning. Tell the person which ones went.
 - **An archive whose cascade stopped part-way** answers `stop` in place of `cascade`: the parents it ran for and the descendants it did not reach.
@@ -169,7 +170,7 @@ Every answer but an internal error is one JSON object in its text: the tool's ow
 - **It skips a duplicate it can't make and stages the rest**, answering `partial` with `nextAction: none`. `skipped` groups the skipped duplicates by reason, each with their zero-based positions in `items`, and `skippedCount` counts every one, so it is the number to report. A re-issue skips them again: tell the person which were skipped and why.
 - **It stages nothing when a new entity can't be created.** When an item without `sourceEntityId` can't be created, or every item is refused, the remedy names each refused item by its position in `items` with its reason. Fix or remove those items and re-issue the whole call with the same entityIds.
 - **One that stages** answers `staged`, `degraded` or `partial`, each with `nextAction: none`. `staged` lists every item now staged, and `flagged` groups the staged duplicates whose values need fixing before publish, with `flaggedCount` counting every one.
-- **An item already published** never refuses the call. It stages nothing and is answered under `published` with its published id, on every call.
+- **An item already published** never refuses the call. It stages nothing and is answered under `published` with its published id, on every call; a call whose every item is already published answers `ok`.
 
 ### Locations beside presets
 
